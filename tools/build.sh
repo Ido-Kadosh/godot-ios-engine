@@ -23,7 +23,7 @@ OPTIONS="platform=ios target=template_release arch=arm64 optimize=$OPT lto=$LTO 
 OPTIONS="$(echo "$OPTIONS" | sed 's/ *$//')"
 
 # The newest Xcode on this Mac.
-X="$(ls -d /Applications/Xcode_*.app /Applications/Xcode.app 2> /dev/null | sort -V | tail -1)"
+X="$(ls -d /Applications/Xcode_27.2*.app 2> /dev/null | tail -1)"; [ -n "$X" ] || X="$(ls -d /Applications/Xcode_*.app /Applications/Xcode.app 2> /dev/null | sort -V | tail -1)"
 echo "Xcodes here:"; ls -d /Applications/Xcode*.app || true
 sudo xcode-select -s "$X/Contents/Developer"
 XCODE="$(xcodebuild -version | head -1)"

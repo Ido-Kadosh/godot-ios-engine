@@ -23,7 +23,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: xcode-27   # the Xcode 27 image: the App Store builds link with Xcode 27.2
     timeout-minutes: 300
     permissions:
       contents: write   # the release with the result
