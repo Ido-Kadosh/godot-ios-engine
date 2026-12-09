@@ -1,0 +1,47 @@
+name: Build iOS engine
+# Started by hand only (no push or pull request runs). No secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Folder under profiles/
+        required: true
+        default: moonmash
+      godot_version:
+        description: Godot tag
+        required: true
+        default: 4.7.2-stable
+      optimize:
+        description: "Empty = the profile's (size, size_extra, speed)"
+        required: false
+        default: ""
+      lto:
+        description: "Empty = the profile's (none, thin, full)"
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write   # the release with the result
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: tools/build.sh "${{ inputs.profile }}" "${{ inputs.godot_version }}" "${{ inputs.optimize }}" "${{ inputs.lto }}"
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: dist/*.log
+          if-no-files-found: ignore
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ inputs.profile }}-${{ inputs.godot_version }}-run${{ github.run_number }}"
+          gh release create "$tag" --title "$tag" --notes-file dist/BUILD.txt \
+            dist/*.a.xz dist/libs.sha256 dist/BUILD.txt dist/LICENSE.godot.txt

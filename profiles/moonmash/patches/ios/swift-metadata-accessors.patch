@@ -1,0 +1,21 @@
+diff --git a/platform_methods.py b/platform_methods.py
+index 7a702c0..33a5ed3 100644
+--- a/platform_methods.py
++++ b/platform_methods.py
+@@ -356,6 +356,16 @@ def setup_swift_builder(env, apple_platform, sdk_path, current_path, bridging_he
+         "-module-name",
+         "godot_swift_module",
+         "-I./",  # Pass the current directory as the header root so bridging headers can include files from any point of the hierarchy
++        # Game factory: type metadata through accessor functions, not the
++        # weak "mangled name" cache helpers (__swift_instantiateConcreteTypeFromMangledNameV2
++        # and its Abstract variant). The linker keeps one copy of each such
++        # helper for the whole app; when another library's older copy wins,
++        # it returns the abstract cache's tagged pointer and SwiftUIApp.body
++        # crashes at launch (Slide Bots 1.0.1 builds 118-120, 4 Dec 2026).
++        # SWIFTC above is already the frontend ("swift-frontend -frontend
++        # -c"), so the frontend option goes in as is: the frontend refuses
++        # -Xfrontend (a driver option) as an unknown argument.
++        "-disable-concrete-type-metadata-mangled-name-accessors",
+     ]
+ 
+     if "osxcross" in env:
